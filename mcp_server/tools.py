@@ -36,8 +36,10 @@ def _run_query(sql: str, params: dict) -> list[dict[str, Any]]:
         if df.empty:
             return [{"message": "No records found for the given customer_id."}]
 
-        # Convert NaN / NaT to None so the result is JSON-safe
-        return df.where(pd.notnull(df), None).to_dict(orient="records")
+        # Convert NaN / NaT to None so the result is JSON-safe.
+        # astype(object) is required for pandas >= 3.0, where string columns use
+        # the new StringDtype and a plain .where(..., None) leaves NaN in place.
+        return df.astype(object).where(pd.notnull(df), None).to_dict(orient="records")
 
     except Exception as exc:
         logger.error("Query error: %s | SQL: %s | params: %s", exc, sql, params)

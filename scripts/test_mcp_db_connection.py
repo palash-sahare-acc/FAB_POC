@@ -77,8 +77,8 @@ def test_sample_query(engine) -> None:
     print(f"  Rows returned : {len(df)}")
     print(f"  Columns       : {list(df.columns)}\n")
 
-    # Pretty-print as JSON
-    records = df.where(pd.notnull(df), None).to_dict(orient="records")
+    # Pretty-print as JSON (astype(object) keeps NaN->None working on pandas 3.0)
+    records = df.astype(object).where(pd.notnull(df), None).to_dict(orient="records")
     print(json.dumps(records, indent=2, default=str))
 
 
